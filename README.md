@@ -6,6 +6,11 @@ A simple storyboard video editor for Linux and Windows, in the spirit of the cla
 
 ![The editor with clips on the storyboard](packaging/screenshot.png)
 
+## Download
+
+- **Windows 10 or later:** [HomeMovieMaker.exe](https://github.com/audiofreakxd-byte/HomeMovieMaker/raw/main/downloads/HomeMovieMaker.exe). Double-click to run. It isn't signed, so Windows may warn about an unknown publisher.
+- **Ubuntu, Debian, Mint:** [home-movie-maker_0.4.0_amd64.deb](https://github.com/audiofreakxd-byte/HomeMovieMaker/raw/main/downloads/home-movie-maker_0.4.0_amd64.deb), then `sudo apt install ./home-movie-maker_0.4.0_amd64.deb`
+
 ## Features
 
 - Storyboard and timeline, trimming, splitting, cut/copy/paste and undo
