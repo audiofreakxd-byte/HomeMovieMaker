@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Home Movie Maker</title>
+<meta name="viewport" content="width=device-width"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head>
+<body>
+<nav id="menus" aria-label="Menus"><button data-m="File">File</button><button data-m="Edit">Edit</button><button data-m="View">View</button><button data-m="Tools">Tools</button><button data-m="Clip">Clip</button><button data-m="Play">Play</button><button data-m="Help">Help</button><span id="pname"></span></nav>
+<header id="bar">
+  <button data-a="import" class="tb"><svg viewBox="0 0 20 20"><path d="M3 5h5l2 2h7v9H3z"/><path d="M10 9v5m-2-2 2 2 2-2"/></svg>Import media</button><span class="sep"></span>
+  <button data-a="undo" class="tb" title="Undo (Ctrl+Z)"><svg viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3 8h9a4 4 0 0 1 0 8H8"/></svg>Undo</button>
+  <button data-a="redo" class="tb" title="Redo (Ctrl+Y)"><svg viewBox="0 0 20 20"><path d="m13 4 4 4-4 4m4-4H8a4 4 0 0 0 0 8h4"/></svg>Redo</button><span class="sep"></span>
+  <button data-a="auto" class="tb"><svg viewBox="0 0 20 20"><path d="m4 16 8-8M13 3v4m-2-2h4m1 4v3m-1.500-1.500h3"/></svg>Auto movie</button>
+  <button data-a="publish" class="tb"><svg viewBox="0 0 20 20"><path d="M3 4h14v12H3zM8 7l5 3-5 3z"/></svg>Publish movie</button>
+</header>
+<main>
+  <nav id="tasks">
+    <h2>Import</h2><button data-a="import-video">Videos</button><button data-a="import-image">Pictures</button><button data-a="import-audio">Audio or music</button><button data-a="webcam">Record from webcam</button>
+    <h2>Edit</h2><button data-v="media">Imported media</button><button data-v="fx">Effects</button><button data-v="tr">Transitions</button><button data-a="title">Titles and credits</button>
+    <h2>Publish to</h2><button data-a="publish">This computer</button><button data-a="email">Email</button>
+  </nav>
+  <section id="content"><div id="chead"><select id="pick" aria-label="Show"><option value="media">Imported media</option><option value="fx">Effects</option><option value="tr">Transitions</option></select><input type="text" id="find" placeholder="Search" aria-label="Search"><span id="hint"></span></div><div id="grid"></div></section>
+  <div class="grip" id="gx" title="Drag to resize"></div>
+  <section id="view">
+    <div id="vname">Preview</div>
+    <div id="stage"><canvas id="cv"></canvas></div>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position">
+    <div id="ctl"><button data-a="prev" title="Back one frame">◂◂</button><button data-a="play" id="play" title="Play or pause (Space)">▶</button><button data-a="next" title="Forward one frame">▸▸</button>
+      <span id="time"></span><button data-a="snapshot" id="snapb" title="Save this frame as a picture">Snapshot</button><button data-a="split" id="split" title="Split the clip here (M)">Split</button></div>
+  </section>
+</main>
+<div class="grip" id="gy" title="Drag to resize"></div>
+<section id="bottom">
+  <div id="tlbar"><button data-a="mode" id="mode"></button><span id="zooms"><button data-a="zout" title="Zoom out">−</button><button data-a="zin" title="Zoom in">+</button></span>
+    <button data-a="fromstart">Play from start</button><button data-a="narrate">Narrate</button><button data-a="levels">Audio levels</button><span id="recbar" hidden></span><span id="status"></span></div>
+  <div id="tl"></div>
+</section>
+<div id="pop" hidden></div><dialog id="dlg"></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <filter id="f-warm" color-interpolation-filters="sRGB"><feColorMatrix values="1.15 0.05 0 0 0 0 1.0 0 0 0 0 0 0.8 0 0 0 0 0 1 0"/></filter>
+ <filter id="f-cool" color-interpolation-filters="sRGB"><feColorMatrix values="0.8 0 0 0 0 0 1.0 0.05 0 0 0 0.05 1.2 0 0 0 0 0 1 0"/></filter>
+ <filter id="f-night" color-interpolation-filters="sRGB"><feColorMatrix values="0.05 0.1 0.02 0 0 0.3 0.9 0.1 0 0 0.05 0.15 0.05 0 0 0 0 0 1 0"/></filter>
+ <filter id="f-rose" color-interpolation-filters="sRGB"><feColorMatrix values="0.6 0.6 0.1 0 0 0.25 0.45 0.1 0 0 0.3 0.5 0.2 0 0 0 0 0 1 0"/></filter>
+ <filter id="f-cyan" color-interpolation-filters="sRGB"><feColorMatrix values="0.1 0.25 0.05 0 0 0.25 0.6 0.1 0 0 0.3 0.7 0.15 0 0 0 0 0 1 0"/></filter>
+ <filter id="f-sharpen" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feConvolveMatrix order="3" kernelMatrix="0 -1 0 -1 5 -1 0 -1 0" divisor="1" edgeMode="duplicate" preserveAlpha="true"/></filter>
+ <filter id="f-solar" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 1 0"/><feFuncG type="table" tableValues="0 1 0"/><feFuncB type="table" tableValues="0 1 0"/></feComponentTransfer></filter>
+ <filter id="f-post" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0 .333 .667 1"/><feFuncG type="discrete" tableValues="0 .333 .667 1"/><feFuncB type="discrete" tableValues="0 .333 .667 1"/></feComponentTransfer></filter>
+ <filter id="f-thr" color-interpolation-filters="sRGB"><feColorMatrix values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="discrete" tableValues="0 1"/><feFuncG type="discrete" tableValues="0 1"/><feFuncB type="discrete" tableValues="0 1"/></feComponentTransfer></filter>
+ <filter id="f-edge" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" divisor="1" preserveAlpha="true"/></filter>
+</defs></svg>
+<script src="app.js"></script><script src="more.js"></script></body></html>

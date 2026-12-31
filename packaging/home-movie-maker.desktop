@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Home Movie Maker
+Comment=Make movies from your videos, pictures and music
+Exec=home-movie-maker
+Icon=home-movie-maker
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+StartupWMClass=home-movie-maker

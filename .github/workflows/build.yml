@@ -1,0 +1,59 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: go vet . && go test -v .
+      - run: ./packaging/linux.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: dist/*, if-no-files-found: error }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - run: choco install ffmpeg -y --no-progress
+      - run: go vet .
+      - run: go test -v .
+      - name: Build
+        shell: bash
+        run: mkdir -p dist && go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/HomeMovieMaker.exe .
+      - name: Start the program and load its window page
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/HomeMovieMaker.exe -ArgumentList "--no-window" -RedirectStandardOutput url.txt -PassThru
+          Start-Sleep 8
+          if ($p.HasExited) { throw "It closed straight away" }
+          $url = (Get-Content url.txt -Raw).Trim()
+          $r = Invoke-WebRequest $url -UseBasicParsing
+          if ($r.Content -notmatch "Home Movie Maker") { throw "The window page didn't load" }
+          Stop-Process -Id $p.Id
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist/HomeMovieMaker.exe, if-no-files-found: error }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - run: gh release create "$TAG" files/* --repo "$REPO" --title "Home Movie Maker $TAG" --generate-notes --draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
